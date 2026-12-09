@@ -308,6 +308,13 @@ export async function initVisitorMap() {
       return null;
     });
 
+  if (container.dataset.visitorTracking === "disabled") {
+    view.entries.replaceChildren(element("p", "visitor-atlas__empty", "Visit tracking is not connected on this site."));
+    note.textContent = "The world map is available. Visitor counts require a statistics service.";
+    await mapReady;
+    return;
+  }
+
   try {
     const visits = await fetchVisits();
     document.querySelector("#visits-total").textContent = number.format(visits.total);
