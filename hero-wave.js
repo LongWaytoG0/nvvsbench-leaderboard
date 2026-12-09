@@ -1,35 +1,79 @@
 const tau = 2 * Math.PI;
 const bell = (x, center, spread) => Math.exp(-((x - center) ** 2) / spread);
+const secondsPerPattern = 3.4;
 
 const patterns = [
   {
+    label: "Laugh", face: "😄", word: "ha ha!",
     cycles: 6.2,
     bend: .12,
     envelope: x => .92 * bell(x, .29, .004) + .84 * bell(x, .45, .0044) +
       .66 * bell(x, .61, .0048) + .40 * bell(x, .77, .0054)
   },
   {
+    label: "Sigh", face: "😮‍💨", word: "haa…",
     cycles: 4.4,
     bend: -1.15,
     envelope: x => .72 * bell(x, .39, .024) + .34 * bell(x, .60, .041)
   },
   {
+    label: "Breath", face: "🌬️", word: "hhh…",
     cycles: 2.45,
     bend: .18,
     envelope: x => .82 * bell(x, .54, .068)
+  },
+  {
+    label: "Gasp", face: "😮", word: "ah!",
+    cycles: 3.95,
+    bend: .35,
+    envelope: x => .94 * bell(x, .45, .006) + .29 * bell(x, .54, .027)
+  },
+  {
+    label: "Cough", face: "😷", word: "khh!",
+    cycles: 8.25,
+    bend: -.4,
+    envelope: x => .93 * bell(x, .38, .0055) + .64 * bell(x, .57, .007)
+  },
+  {
+    label: "Yawn", face: "🥱", word: "aaah…",
+    cycles: 2.8,
+    bend: -.75,
+    envelope: x => .80 * bell(x, .52, .098) + .23 * bell(x, .78, .021)
+  },
+  {
+    label: "Hum", face: "🎶", word: "mmm…",
+    cycles: 6.7,
+    bend: -.05,
+    envelope: x => .60 * bell(x, .31, .034) + .58 * bell(x, .67, .050)
+  },
+  {
+    label: "Sob", face: "😢", word: "h-h…",
+    cycles: 5.8,
+    bend: .7,
+    envelope: x => .67 * bell(x, .27, .005) + .86 * bell(x, .44, .010) +
+      .31 * bell(x, .58, .004) + .56 * bell(x, .76, .008)
   }
 ];
 
-export function initHeroWave(canvas, control, selector) {
+export function initHeroWave(card) {
+  const canvas = card.querySelector("#hero-wave");
+  const control = card.querySelector("#wave-control");
   const context = canvas.getContext("2d");
   if (!context) return;
 
-  const buttons = [...selector.querySelectorAll("button")];
-  const weights = new Float32Array([1, 0, 0]);
+  const caption = card.querySelector(".wave-caption");
+  const expression = card.querySelector(".wave-expression-content");
+  const face = expression.querySelector(".wave-face");
+  const word = expression.querySelector(".wave-word");
+  const weights = new Float32Array(patterns.length);
+  weights[0] = 1;
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
   let selection = 0;
+  let nextPatternAt = secondsPerPattern;
   let paused = preference.matches;
   let visible = false;
+  let animating = false;
+  let entrance;
   let frame;
   let lastTimestamp;
   let time = 0;
@@ -104,6 +148,14 @@ export function initHeroWave(canvas, control, selector) {
 
   function syncAnimation() {
     const running = visible && !paused && !document.hidden && samples.length > 0;
+    if (running !== animating) {
+      animating = running;
+      card.toggleAttribute("data-animating", running);
+      if (entrance && entrance.playState !== "finished") {
+        if (running) entrance.play();
+        else entrance.pause();
+      }
+    }
     if (running && frame === undefined) {
       frame = requestAnimationFrame(tick);
     } else if (!running) {
@@ -113,11 +165,30 @@ export function initHeroWave(canvas, control, selector) {
     }
   }
 
+  function advancePattern() {
+    selection = (selection + 1) % patterns.length;
+    const pattern = patterns[selection];
+    caption.textContent = pattern.label;
+    face.textContent = pattern.face;
+    word.textContent = pattern.word;
+    if (!preference.matches) {
+      entrance?.cancel();
+      entrance = expression.animate(
+        [{ opacity: .28, scale: ".86" }, { opacity: 1, scale: "1" }],
+        { duration: 400, easing: "ease-out" }
+      );
+    }
+  }
+
   function tick(timestamp) {
     frame = undefined;
     const elapsed = lastTimestamp === undefined ? 0 : Math.min(timestamp - lastTimestamp, 50) / 1000;
     lastTimestamp = timestamp;
     time += elapsed;
+    if (time >= nextPatternAt) {
+      nextPatternAt += secondsPerPattern;
+      advancePattern();
+    }
     const blend = 1 - Math.exp(-11 * elapsed);
     for (let mode = 0; mode < weights.length; mode++) {
       weights[mode] += (Number(mode === selection) - weights[mode]) * blend;
@@ -168,18 +239,6 @@ export function initHeroWave(canvas, control, selector) {
     syncAnimation();
   }
 
-  for (const [index, button] of buttons.entries()) {
-    button.addEventListener("click", () => {
-      selection = index;
-      buttons.forEach((item, i) => item.setAttribute("aria-pressed", String(i === index)));
-      if (paused) {
-        weights.fill(0);
-        weights[index] = 1;
-        paint();
-      }
-    });
-  }
-  selector.hidden = false;
   control.hidden = false;
   control.addEventListener("click", () => {
     paused = !paused;

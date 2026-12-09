@@ -62,12 +62,18 @@ svg.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; po
 .hero-demo { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #dfd8f3; padding: 5px 8px; border-radius: 6px; color: var(--accent-ink); background: #f7f3ff; white-space: nowrap; text-decoration: none; font-size: 13px; font-weight: 680; }
 .hero-demo:hover { background: #efe8ff; }
 .hero-demo svg { width: 14px; height: 14px; }
-.hero-wave { position: relative; height: 154px; overflow: hidden; border: 1px solid #e5dff1; border-radius: 13px; background: radial-gradient(ellipse at 77% 68%, #eae5fbe6, transparent 65%), radial-gradient(ellipse at 23% 98%, #e9eefb, transparent 58%), #fbf9fe; }
-#hero-wave { position: absolute; inset: 23px 0 0; display: block; width: 100%; height: calc(100% - 23px); }
-.wave-patterns { position: absolute; top: 8px; left: 9px; display: flex; gap: 2px; align-items: center; }
-.wave-patterns button { padding: 4px 8px; border: 1px solid transparent; border-radius: 20px; line-height: 1.15; color: #635d78; background: transparent; font-size: 12px; font-weight: 640; transition: background .2s, color .2s, border-color .2s; }
-.wave-patterns button:hover { color: #53359a; background: #f4eefb; }
-.wave-patterns button[aria-pressed="true"] { border-color: #e3d8f3; color: #54349b; background: #eee5f8; }
+.hero-wave { position: relative; height: 154px; overflow: hidden; border: 1px solid #e5dff1; border-radius: 13px; background: radial-gradient(ellipse at 83% 53%, #f0e9f9e6, transparent 67%), radial-gradient(ellipse at 21% 95%, #e8edfb, transparent 60%), #fcfafe; }
+#hero-wave { position: absolute; inset: 24px 0 0; display: block; width: calc(100% - clamp(70px, 20%, 92px)); height: calc(100% - 25px); }
+.wave-caption { position: absolute; left: 13px; top: 12px; color: #583a98; font-size: 13px; font-weight: 710; letter-spacing: .005em; }
+.wave-expression { position: absolute; right: clamp(13px, 7%, 31px); top: 50%; display: grid; min-width: 60px; place-items: center; transform: translateY(-46%); animation: wave-float 2.9s ease-in-out infinite alternate paused; pointer-events: none; }
+.hero-wave[data-animating] .wave-expression { animation-play-state: running; }
+.wave-expression-content { display: grid; justify-items: center; gap: 2px; }
+.wave-face { display: grid; align-items: center; justify-items: center; width: 44px; height: 44px; border: 1px solid #e7dcf3; border-radius: 50%; background: linear-gradient(145deg, #fffdfef0, #f6edfcde); box-shadow: 0 4px 12px #60469015; font-size: 25px; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+.wave-word { color: #714b9f; font: italic 700 20px/1.12 Georgia, "Times New Roman", serif; white-space: nowrap; }
+@keyframes wave-float {
+  from { transform: translate3d(0, -43%, 0) rotate(-2.5deg); }
+  to { transform: translate3d(0, -57%, 0) rotate(2.5deg); }
+}
 #wave-control { position: absolute; top: 7px; right: 8px; display: grid; place-items: center; width: 27px; height: 27px; padding: 0; border: 1px solid #e3d9f1; border-radius: 50%; color: #603fa9; background: #fcfaffeb; }
 #wave-control:hover { background: #f1eaff; }
 #wave-control svg { width: 15px; height: 15px; }
@@ -251,7 +257,11 @@ dialog::backdrop { background: #20193386; backdrop-filter: blur(3px); }
   .project-nav .project-current::before { display: none; }
   .project-upcoming small { display: block; width: fit-content; margin: 1px auto 0; padding: 0 3px; font-size: 10px; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 18px 14px; gap: 10px; margin-bottom: 17px; }
-  .hero-wave { height: 92px; }
+  .hero-wave { height: 98px; }
+  .wave-caption { top: 9px; left: 10px; font-size: 12px; }
+  .wave-expression { right: 11px; min-width: 51px; top: 54%; }
+  .wave-face { width: 34px; height: 34px; font-size: 19px; }
+  .wave-word { font-size: 16px; }
   .chart-panel { padding: 13px 11px 12px; }
   .methods { grid-template-columns: 1fr; }
 }
@@ -289,5 +299,6 @@ dialog::backdrop { background: #20193386; backdrop-filter: blur(3px); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .wave-expression { animation: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

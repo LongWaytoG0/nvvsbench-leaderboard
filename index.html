@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#fafafe">
   <title>NVV-SuperBench Leaderboard</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=5">
   <link rel="stylesheet" href="./visitors.css?v=3">
-  <script type="module" src="./app.js?v=4"></script>
+  <script type="module" src="./app.js?v=5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -46,12 +46,14 @@
           <a class="hero-demo" href="https://lmxue.github.io/NVV-SuperBench/#demo" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"/></svg> Audio demos</a>
         </div>
       </div>
-      <div class="hero-wave">
+      <div class="hero-wave" role="group" aria-label="Illustrative nonverbal vocalizations">
         <canvas id="hero-wave" aria-hidden="true"></canvas>
-        <div class="wave-patterns" role="group" aria-label="Illustrative nonverbal vocalizations" hidden>
-          <button type="button" aria-pressed="true">Laugh</button>
-          <button type="button" aria-pressed="false">Sigh</button>
-          <button type="button" aria-pressed="false">Breath</button>
+        <span class="wave-caption">Laugh</span>
+        <div class="wave-expression" aria-hidden="true">
+          <div class="wave-expression-content">
+            <span class="wave-face">😄</span>
+            <span class="wave-word">ha ha!</span>
+          </div>
         </div>
         <button id="wave-control" type="button" aria-label="Pause waveform animation" title="Pause waveform animation" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pause"/></svg>

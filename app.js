@@ -1,6 +1,6 @@
 import { metricGroups, metrics, models, results, uncertaintyLabels } from "./data/benchmark.js";
 import { renderRankingChart } from "./ranking-chart.js?v=3";
-import { initHeroWave } from "./hero-wave.js?v=4";
+import { initHeroWave } from "./hero-wave.js?v=5";
 import { initVisitorMap } from "./visitors.js?v=2";
 
 const modelIndex = new Map(models.map(model => [model.id, model]));
@@ -429,9 +429,5 @@ document.querySelector('a[href="#methodology"]').addEventListener("click", () =>
 });
 openLinkedSection();
 installExplorer();
-initHeroWave(
-  document.querySelector("#hero-wave"),
-  document.querySelector("#wave-control"),
-  document.querySelector(".wave-patterns")
-);
+initHeroWave(document.querySelector(".hero-wave"));
 initVisitorMap();
