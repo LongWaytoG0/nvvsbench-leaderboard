@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare speech generation systems on nonverbal vocalizations across English and Chinese with NVV-SuperBench.">
-  <meta name="theme-color" content="#f8f8fd">
+  <meta name="theme-color" content="#fafafe">
   <title>NVV-SuperBench Leaderboard</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <link rel="stylesheet" href="./visitors.css">
-  <script type="module" src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./visitors.css?v=3">
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,39 +34,48 @@
 
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="page-title">
-      <div class="hero-grid" aria-hidden="true"></div>
-      <div class="hero-wave" aria-hidden="true"><canvas id="hero-wave"></canvas></div>
       <div class="hero-body">
         <h1 id="page-title">NVV-SuperBench <em>Leaderboard</em></h1>
-        <p class="hero-description">Benchmarking the laughs, sighs, and other sounds that make synthesized speech expressive.</p>
-        <div class="hero-actions">
-          <a class="button primary-button" href="#leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bars"/></svg> Explore rankings</a>
-          <a class="button hero-demo" href="https://lmxue.github.io/NVV-SuperBench/#demo" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"/></svg> Audio demos</a>
+        <p class="hero-description">Compare how speech models generate laughter, sighs, and other nonverbal vocalizations in English and Chinese.</p>
+        <div class="hero-meta">
+          <dl class="hero-stats">
+            <div><dt>systems</dt><dd>15</dd></div>
+            <div><dt>NVV types</dt><dd>45</dd></div>
+            <div><dt>samples</dt><dd>4,500</dd></div>
+          </dl>
+          <a class="hero-demo" href="https://lmxue.github.io/NVV-SuperBench/#demo" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"/></svg> Audio demos</a>
         </div>
       </div>
-      <dl class="hero-stats">
-        <div><dt>Speech systems</dt><dd>15</dd></div>
-        <div><dt>NVV types</dt><dd>45</dd></div>
-        <div><dt>Evaluation instances</dt><dd>4,500</dd></div>
-        <div><dt>Languages</dt><dd>EN<span> / </span>ZH</dd></div>
-      </dl>
+      <div class="hero-wave">
+        <canvas id="hero-wave" aria-hidden="true"></canvas>
+        <button id="wave-control" type="button" aria-label="Pause waveform animation" title="Pause waveform animation" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-pause"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-play"/></svg>
+        </button>
+      </div>
     </section>
 
     <section id="leaderboard" class="ranking-section" aria-labelledby="leaderboard-title">
       <div class="section-heading">
-        <div>
-          <h2 id="leaderboard-title">Model rankings</h2>
-          <p>Compare systems within the same language and control method.</p>
-        </div>
-        <a class="text-link" href="#methodology"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-paper"/></svg> Scoring methodology</a>
+        <h2 id="leaderboard-title">Model rankings</h2>
+        <a class="text-link" href="#methodology"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-paper"/></svg> Methodology</a>
       </div>
 
       <div class="explorer">
-        <div class="evaluation-nav" role="group" aria-label="Evaluation method">
-          <span class="evaluation-indicator" aria-hidden="true"></span>
-          <button type="button" data-evaluation="human" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-headphones"/></svg> Human listening</button>
-          <button type="button" data-evaluation="objective" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bars"/></svg> Objective</button>
-          <button type="button" data-evaluation="llm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg> LLM evaluation</button>
+        <div class="explorer-top">
+          <div class="evaluation-nav" role="group" aria-label="Evaluation method">
+            <span class="evaluation-indicator" aria-hidden="true"></span>
+            <button type="button" data-evaluation="human" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-headphones"/></svg> Human listening</button>
+            <button type="button" data-evaluation="objective" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bars"/></svg> Objective</button>
+            <button type="button" data-evaluation="llm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg> LLM evaluation</button>
+          </div>
+          <div class="view-tools">
+            <div class="segmented view-switch" role="tablist" aria-label="Results view">
+              <button type="button" id="chart-tab" role="tab" data-view="chart" aria-controls="chart-panel" aria-selected="true">Chart</button>
+              <button type="button" id="table-tab" role="tab" data-view="table" aria-controls="table-panel" aria-selected="false" tabindex="-1">Table</button>
+            </div>
+            <button class="tool-button" id="download-csv" type="button" title="Download the current ranking as CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-download"/></svg> CSV</button>
+          </div>
         </div>
 
         <div class="controls">
@@ -94,98 +103,66 @@
           </div>
         </div>
 
-        <div class="analysis-grid">
-          <section class="chart-panel" aria-labelledby="chart-title">
-            <div class="panel-heading chart-heading">
-              <div>
+        <p id="result-count" class="sr-only" role="status"></p>
+        <section id="chart-panel" class="chart-panel" role="tabpanel" aria-labelledby="chart-tab">
+          <div class="panel-heading chart-heading">
+            <div>
               <h3 id="chart-title">NVV perceptual effect</h3>
               <p id="chart-direction"></p>
-              </div>
-              <label class="interval-control" title="Show the uncertainty reported in the paper">
-                <input type="checkbox" id="show-intervals">
-                <span class="interval-switch" aria-hidden="true"></span>
-                <span>Uncertainty</span>
-              </label>
             </div>
-            <div id="metric-chart" aria-label="Metric scores by system"></div>
-            <p id="chart-summary" class="chart-summary"></p>
-          </section>
-          <aside class="metric-context" aria-labelledby="metric-leader-title">
-            <div class="leader-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-medal"/></svg><h3 id="metric-leader-title">Best shown score</h3></div>
-            <div class="leader-detail">
-              <strong id="leader-score">—</strong>
-              <p id="leader-model"></p>
-              <span id="leader-access" class="access-chip" hidden></span>
-            </div>
-            <dl class="metric-facts">
-              <div><dt>Models shown</dt><dd id="metric-cohort">—</dd></div>
-              <div><dt>Control method</dt><dd id="metric-control">—</dd></div>
-              <div><dt>Language</dt><dd id="metric-language">—</dd></div>
-            </dl>
-          </aside>
-        </div>
-        <section class="table-panel" aria-labelledby="table-title">
-            <div class="panel-heading table-heading">
-              <div><h3 id="table-title">Ranked systems</h3><p id="result-count" role="status"></p></div>
-              <div class="table-actions">
-                <button class="tool-button compare-button" id="compare-models" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-compare"/></svg> Compare <span id="compare-count" hidden></span></button>
-                <button class="tool-button" id="download-csv" type="button" title="Download the current ranking as CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-download"/></svg> CSV</button>
-              </div>
-            </div>
-            <div class="table-scroll" tabindex="0" aria-label="Scrollable ranking table">
-              <table id="ranking-table">
-                <thead></thead><tbody></tbody>
-              </table>
-            </div>
-            <p id="ranking-note" class="ranking-note"></p>
+            <label class="interval-control" title="Show the uncertainty reported in the paper">
+              <input type="checkbox" id="show-intervals">
+              <span class="interval-switch" aria-hidden="true"></span>
+              <span>Uncertainty</span>
+            </label>
+          </div>
+          <div id="metric-chart" aria-label="Metric scores by system"></div>
+          <p id="chart-summary" class="chart-summary"></p>
+        </section>
+
+        <section id="table-panel" class="table-panel" role="tabpanel" aria-labelledby="table-tab" hidden>
+          <div class="panel-heading table-heading">
+            <p>Select two or three models to compare.</p>
+            <button class="tool-button compare-button" id="compare-models" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-compare"/></svg> Compare <span id="compare-count" hidden></span></button>
+          </div>
+          <div class="table-scroll" tabindex="0" aria-label="Scrollable ranking table">
+            <table id="ranking-table"><thead></thead><tbody></tbody></table>
+          </div>
+          <p id="ranking-note" class="ranking-note">Tied scores share a rank.</p>
         </section>
       </div>
       <noscript><p class="noscript">This leaderboard requires JavaScript. The published tables are on the <a href="https://lmxue.github.io/NVV-SuperBench/">original project page</a>.</p></noscript>
     </section>
 
-    <section id="methodology" class="method-section" aria-labelledby="method-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="method-title">Scoring methodology</h2>
-          <p>Three ways to evaluate speech quality and NVV performance.</p>
+    <div class="support">
+      <details id="methodology" class="support-section">
+        <summary><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-paper"/></svg> Scoring methodology</span></summary>
+        <div class="support-content">
+          <dl class="methods">
+            <div><dt>Human listening</dt><dd>Listeners rate naturalness, audio quality and the perceptual effect of NVVs. Additional ratings depend on how the system is instructed.</dd></div>
+            <div><dt>Objective metrics</dt><dd>Intelligibility and DNSMOS accompany CLAP scores for prompt control, or NVV coverage, detection and placement metrics for tag control.</dd></div>
+            <div><dt>LLM evaluation</dt><dd>Audio-capable LLMs apply a shared rating rubric to synthesized samples.</dd></div>
+          </dl>
+          <div class="method-links">
+            <a class="text-link" href="https://arxiv.org/pdf/2604.16211" target="_blank" rel="noopener noreferrer">Paper and evaluation protocol</a>
+            <a class="text-link" href="https://lmxue.github.io/NVV-SuperBench/" target="_blank" rel="noopener noreferrer">Demo and benchmark tables</a>
+          </div>
         </div>
-      </div>
-      <div class="methods-grid">
-        <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-headphones"/></svg>
-          <h3>Human listening</h3>
-          <p>Listeners rate naturalness, audio quality and the perceptual effect of NVVs. Additional ratings depend on how the system is instructed.</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bars"/></svg>
-          <h3>Objective metrics</h3>
-          <p>Intelligibility and DNSMOS accompany CLAP scores for prompt control, or NVV coverage, detection and placement metrics for tag control.</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark"/></svg>
-          <h3>LLM evaluation</h3>
-          <p>Audio-capable LLMs apply a shared rating rubric to synthesized samples. These results are reported separately from human ratings.</p>
-        </article>
-      </div>
-      <div class="method-links">
-        <a class="text-link" href="https://arxiv.org/pdf/2604.16211" target="_blank" rel="noopener noreferrer">Paper and evaluation protocol <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="https://lmxue.github.io/NVV-SuperBench/" target="_blank" rel="noopener noreferrer">Demo and benchmark tables <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
+      </details>
 
-    <section id="traffic" class="traffic-section" aria-labelledby="traffic-title">
-      <div class="traffic-heading">
-        <h2 id="traffic-title">Global reach</h2>
-        <p>Leaderboard visits by country or region.</p>
-      </div>
-      <dl class="traffic-stats" aria-label="Visitor statistics">
-          <div><dt>Total visits</dt><dd id="visits-total">—</dd></div>
-          <div><dt>Countries / regions</dt><dd id="visits-countries">—</dd></div>
-          <div><dt>Last 30 days</dt><dd id="visits-recent">—</dd></div>
-      </dl>
-      <div id="visitor-map" class="visitor-map" data-visitor-tracking="disabled" aria-label="World map showing aggregate leaderboard visits"></div>
-      <p id="visit-note" class="visit-note" role="status"></p>
-    </section>
+      <details id="traffic" class="support-section">
+        <summary><span><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-globe"/></svg> Global reach</span></summary>
+        <section class="traffic-section" aria-label="Global reach">
+          <dl class="traffic-stats" aria-label="Visitor statistics">
+            <div><dt>Total visits</dt><dd id="visits-total">—</dd></div>
+            <div><dt>Countries / regions</dt><dd id="visits-countries">—</dd></div>
+            <div><dt>Last 30 days</dt><dd id="visits-recent">—</dd></div>
+          </dl>
+          <div id="visitor-map" class="visitor-map" data-visitor-tracking="disabled" aria-label="World map showing aggregate leaderboard visits"></div>
+          <p id="visit-note" class="visit-note" role="status"></p>
+        </section>
+      </details>
+    </div>
   </main>
 
   <footer class="site-footer wrap">
@@ -217,13 +194,14 @@
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-paper" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zm0 0v5h5M9 12h6m-6 4h6"/></symbol>
     <symbol id="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
     <symbol id="icon-headphones" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14a2 2 0 0 1 2-2h3v8H5a2 2 0 0 1-2-2zm18 0a2 2 0 0 0-2-2h-3v8h3a2 2 0 0 0 2-2z"/></symbol>
     <symbol id="icon-bars" viewBox="0 0 24 24"><path d="M4 19h16M7 16v-4m5 4V5m5 11V8"/></symbol>
     <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3c.8 5.6 3.4 8.2 9 9-5.6.8-8.2 3.4-9 9-.8-5.6-3.4-8.2-9-9 5.6-.8 8.2-3.4 9-9Z"/></symbol>
     <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
     <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-    <symbol id="icon-medal" viewBox="0 0 24 24"><path d="m8 13-4 7 4-.6L10 22l2.5-4.7M16 13l4 7-4-.6-2 2.6-2.5-4.7"/><circle cx="12" cy="9" r="6"/></symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
     <symbol id="icon-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/><path d="M6 10h2m8 4h2"/></symbol>
   </svg>
 </body>

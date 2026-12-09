@@ -81,7 +81,7 @@ function makePlot(value, interval, scaleMax, ticks) {
   return plot;
 }
 
-export function renderRankingChart(container, { rows, metric, metricId, scaleMax, mode, onOpen, onHighlight }) {
+export function renderRankingChart(container, { rows, metric, metricId, scaleMax, mode, onOpen }) {
   container.classList.add("ranking-chart");
   container.dataset.metric = metricId;
   container.dataset.mode = mode;
@@ -97,17 +97,6 @@ export function renderRankingChart(container, { rows, metric, metricId, scaleMax
   const ticks = Array.from({ length: divisions + 1 }, (_, index) => index / divisions);
   content.append(makeAxis(scaleMax, metric, ticks));
   const format = value => value.toFixed(metric.decimals) + (metric.unit ?? "");
-  let hoveredModel = null;
-  let focusedModel = null;
-  let highlightedModel = null;
-
-  function updateHighlight() {
-    const active = hoveredModel ?? focusedModel;
-    if (active === highlightedModel) return;
-    highlightedModel = active;
-    onHighlight?.(active);
-  }
-
   rows.forEach((row, index) => {
     const interval = mode === "interval" && Number.isFinite(row.interval) ? row.interval : undefined;
     const score = format(row.value);
@@ -128,22 +117,6 @@ export function renderRankingChart(container, { rows, metric, metricId, scaleMax
       element("span", "ranking-chart-value", score),
     );
 
-    button.addEventListener("pointerenter", () => {
-      hoveredModel = row.id;
-      updateHighlight();
-    });
-    button.addEventListener("pointerleave", () => {
-      hoveredModel = null;
-      updateHighlight();
-    });
-    button.addEventListener("focus", () => {
-      focusedModel = row.id;
-      updateHighlight();
-    });
-    button.addEventListener("blur", () => {
-      focusedModel = null;
-      updateHighlight();
-    });
     button.addEventListener("click", () => onOpen?.(row.id));
     content.append(button);
   });

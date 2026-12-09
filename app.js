@@ -1,6 +1,6 @@
 import { metricGroups, metrics, models, results, uncertaintyLabels } from "./data/benchmark.js";
-import { renderRankingChart } from "./ranking-chart.js";
-import { initHeroWave } from "./hero-wave.js?v=2";
+import { renderRankingChart } from "./ranking-chart.js?v=3";
+import { initHeroWave } from "./hero-wave.js?v=3";
 import { initVisitorMap } from "./visitors.js?v=2";
 
 const modelIndex = new Map(models.map(model => [model.id, model]));
@@ -19,7 +19,6 @@ const chartSummary = document.querySelector("#chart-summary");
 const intervalToggle = document.querySelector("#show-intervals");
 const table = document.querySelector("#ranking-table");
 const resultCount = document.querySelector("#result-count");
-const rankingNote = document.querySelector("#ranking-note");
 const exportButton = document.querySelector("#download-csv");
 const dialog = document.querySelector("#model-dialog");
 const compareButton = document.querySelector("#compare-models");
@@ -27,7 +26,7 @@ const compareCount = document.querySelector("#compare-count");
 const compareDialog = document.querySelector("#compare-dialog");
 const selectedModels = new Set();
 const compareLimit = 3;
-const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const viewTabs = [...document.querySelectorAll("[data-view]")];
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -132,12 +131,6 @@ function modelButton(row, className) {
   return button;
 }
 
-function highlightModel(id) {
-  for (const row of document.querySelectorAll("#metric-chart [data-model-id], #ranking-table tr[data-model-id]")) {
-    row.classList.toggle("is-highlighted", row.dataset.modelId === id);
-  }
-}
-
 function chartMaximum(cohort, showIntervals) {
   const id = state.metric;
   if (state.evaluation !== "objective" || id.startsWith("dnsmos")) return 5;
@@ -160,9 +153,13 @@ function renderChart(cohort, visible, ranks) {
   const showIntervals = intervalToggle.checked && hasIntervals;
   chartTitle.textContent = id === "pe" ? "NVV perceptual effect" : metric.label;
   chartDirection.textContent = metric.direction === "asc" ? "↓ Lower is better" : "↑ Higher is better";
-  chartSummary.textContent = showIntervals
-    ? `${metric.description} Whiskers show the ${uncertaintyLabels[state.evaluation].toLowerCase()}.`
-    : metric.description;
+  chartSummary.textContent = metric.description;
+  if (showIntervals) {
+    const hasVisibleIntervals = rows.some(row => row.uncertainty?.[id] > 0);
+    chartSummary.textContent += hasVisibleIntervals
+      ? ` Whiskers show the ${uncertaintyLabels[state.evaluation].toLowerCase()}.`
+      : " The paper reports zero variation at the displayed precision.";
+  }
   renderRankingChart(chart, {
     rows: rows.map(row => ({
       id: row.model,
@@ -176,26 +173,8 @@ function renderChart(cohort, visible, ranks) {
     metricId: id,
     scaleMax: chartMaximum(cohort, showIntervals),
     mode: showIntervals ? "interval" : "rank",
-    onOpen: id => showModel(rows.find(row => row.model === id)),
-    onHighlight: highlightModel
+    onOpen: id => showModel(rows.find(row => row.model === id))
   });
-
-  const best = rows[0];
-  const leaderScore = document.querySelector("#leader-score");
-  const leaderAccess = document.querySelector("#leader-access");
-  leaderScore.textContent = displayScore(id, best?.values[id]);
-  document.querySelector("#leader-model").textContent = best ? modelIndex.get(best.model).name : "No matching models";
-  leaderAccess.hidden = !best;
-  leaderAccess.textContent = best ? accessNames[modelIndex.get(best.model).access] : "";
-  document.querySelector("#metric-cohort").textContent = `${visible.length} / ${cohort.length}`;
-  document.querySelector("#metric-language").textContent = languageNames[state.lang];
-  document.querySelector("#metric-control").textContent = controlNames[state.control];
-  if (!prefersReducedMotion.matches) {
-    leaderScore.getAnimations().forEach(animation => animation.cancel());
-    leaderScore.animate([{ opacity: .5, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], {
-      duration: 240, easing: "ease-out"
-    });
-  }
 }
 
 function updateCompareControls() {
@@ -256,7 +235,6 @@ function renderTable(rows, ranks) {
   }
   for (const row of rows) {
     const tr = body.insertRow();
-    tr.dataset.modelId = row.model;
     const compareCell = tr.insertCell();
     const input = element("input", undefined, "compare-check");
     input.type = "checkbox";
@@ -271,12 +249,6 @@ function renderTable(rows, ranks) {
     const rank = ranks.get(row.model);
     const rankValue = element("span", rank ?? "—", rank === 1 ? "rank-one rank-number" : "rank-number");
     tr.insertCell().append(rankValue);
-    tr.addEventListener("pointerenter", () => highlightModel(row.model));
-    tr.addEventListener("pointerleave", () => highlightModel(null));
-    tr.addEventListener("focusin", () => highlightModel(row.model));
-    tr.addEventListener("focusout", event => {
-      if (!tr.contains(event.relatedTarget)) highlightModel(null);
-    });
 
     const name = element("th");
     name.scope = "row";
@@ -303,7 +275,6 @@ function renderResults() {
   }
   const ordered = state.reversed ? [...visible].sort((a, b) => compareModels(a, b, true)) : visible;
   resultCount.textContent = `${visible.length} of ${cohort.length} systems · ${languageNames[state.lang]}`;
-  rankingNote.textContent = "Select up to three models to compare. Tied scores share a rank.";
   exportButton.disabled = visible.length === 0;
   renderChart(cohort, visible, ranks);
   renderTable(ordered, ranks);
@@ -410,7 +381,6 @@ function installExplorer() {
   intervalToggle.addEventListener("change", () => {
     const { cohort, visible, ranks } = currentResults();
     renderChart(cohort, visible, ranks);
-    highlightModel(null);
   });
   compareButton.addEventListener("click", showComparison);
   compareDialog.querySelector(".close-dialog").addEventListener("click", () => compareDialog.close());
@@ -426,6 +396,38 @@ function installExplorer() {
   new ResizeObserver(moveEvaluationIndicator).observe(document.querySelector(".evaluation-nav"));
 }
 
+function selectView(selected) {
+  for (const tab of viewTabs) {
+    const active = tab === selected;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+
+for (const [index, tab] of viewTabs.entries()) {
+  tab.addEventListener("click", () => selectView(tab));
+  tab.addEventListener("keydown", event => {
+    const offsets = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: viewTabs.length - 1 };
+    if (!Object.hasOwn(offsets, event.key)) return;
+    event.preventDefault();
+    const target = viewTabs.at(offsets[event.key] % viewTabs.length);
+    selectView(target);
+    target.focus();
+  });
+}
+
+function openLinkedSection() {
+  const id = location.hash.slice(1);
+  const section = document.getElementById(id);
+  if (section instanceof HTMLDetailsElement) section.open = true;
+}
+
+window.addEventListener("hashchange", openLinkedSection);
+document.querySelector('a[href="#methodology"]').addEventListener("click", () => {
+  document.querySelector("#methodology").open = true;
+});
+openLinkedSection();
 installExplorer();
-initHeroWave(document.querySelector("#hero-wave"));
+initHeroWave(document.querySelector("#hero-wave"), document.querySelector("#wave-control"));
 initVisitorMap();
