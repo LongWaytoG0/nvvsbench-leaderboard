@@ -1,7 +1,7 @@
 import { metricGroups, metrics, models, results, uncertaintyLabels } from "./data/benchmark.js";
 import { renderRankingChart } from "./ranking-chart.js";
-import { initHeroWave } from "./hero-wave.js";
-import { initVisitorMap } from "./visitors.js";
+import { initHeroWave } from "./hero-wave.js?v=2";
+import { initVisitorMap } from "./visitors.js?v=2";
 
 const modelIndex = new Map(models.map(model => [model.id, model]));
 const languageNames = { en: "English", zh: "Chinese" };
